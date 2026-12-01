@@ -18,6 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 
@@ -57,6 +58,9 @@ import { MAX_LENGTHS, Mode, TextFieldName } from '../../../constants/defaultValu
     MatIconModule,
     MatCardModule,
     LoadingOverlay,
+    // Autosize del textarea de descripción: mide el contenido y, vía su estilo global,
+    // apaga el resize manual (también en modo view, donde el control está disabled).
+    CdkTextareaAutosize,
   ],
   templateUrl: './new-hero.html',
 })

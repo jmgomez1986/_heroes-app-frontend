@@ -119,12 +119,12 @@
         <mat-label>{{i18nTexts.fieldsLabel.heroDescription}}</mat-label>
         <textarea
           matInput
+          cdkTextareaAutosize
+          [cdkAutosizeMinRows]="3"
           formControlName="description"
           [placeholder]="i18nTexts.placeholders.description"
-          rows="3"
           (input)="onTextInput($event, 'description')"
-        >
-        </textarea>
+        ></textarea>
 
         @if (fieldErrorMessage('description'); as error) {
           <mat-error>{{ error }}</mat-error>
