@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import Swal, { type SweetAlertResult } from 'sweetalert2';
 import { MatChipInputEvent } from '@angular/material/chips';
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 
 import NewHero from './new-hero';
 import { HeroesService } from '../../../services/heroes';
@@ -642,6 +643,41 @@ describe('NewHero', () => {
         .queryAll(By.css('button'))
         .map((button) => button.nativeElement.textContent?.trim());
       expect(buttonTexts).not.toContain('Guardar');
+    });
+  });
+
+  describe('textarea de descripción (alto según contenido)', () => {
+    // La directiva del CDK mide el contenido y aplica la clase `cdk-textarea-autosize`,
+    // cuyo estilo global (ViewEncapsulation.None) desactiva el resize manual.
+    const queryAutosize = () => fixture.debugElement.query(By.directive(CdkTextareaAutosize));
+
+    it.each<Mode>(['create', 'edit', 'view'])(
+      'en modo %s ajusta el alto al contenido con un mínimo de 3 líneas',
+      (mode) => {
+        setMode(mode);
+        if (mode !== 'create') {
+          setHero(createMockHero({ description: 'Una\ndescripción\ncon\ncuatro\nlíneas' }));
+        }
+
+        fixture.detectChanges();
+
+        const textarea = queryAutosize();
+        expect(textarea).toBeTruthy();
+        expect(textarea.injector.get(CdkTextareaAutosize).minRows).toBe(3);
+        // El autosize sigue activo en view aunque el control esté disabled: el alto se
+        // mide igual y el grip de resize no aparece (lo apaga el estilo global del CDK).
+        expect(textarea.injector.get(CdkTextareaAutosize).enabled).toBe(true);
+        expect(textarea.nativeElement.classList).toContain('cdk-textarea-autosize');
+      },
+    );
+
+    it('en modo view el textarea está deshabilitado', () => {
+      setMode('view');
+      setHero(createMockHero());
+
+      fixture.detectChanges();
+
+      expect(queryAutosize().nativeElement.disabled).toBe(true);
     });
   });
 
